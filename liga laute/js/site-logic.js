@@ -1,5 +1,5 @@
 export function filterPhotos(items, category='all') {
-  return category==='all' ? [...items] : items.filter(item=>item.category===category);
+  return category==='all' ? [...items] : items.filter(item=>item.category===category||item.album===category);
 }
 export function filterCourses(items, status='all') {
   return items.filter(item=>status==='all'||item.status===status);

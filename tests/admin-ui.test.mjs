@@ -41,10 +41,10 @@ test('central administrativa e operações do curso em DOM isolado',{skip:!domPa
       await $('[data-mc-allow]').onclick();assert.equal(data.rows[0].session_change_allowed,true);assert.match($('[data-mc-allow]').textContent,/Bloquear/);$('[data-mc-close]').onclick();
     });
     await t.test('configurações preservam vazio de ministrante e convertem datas em Brasília',async()=>{
-      $('#mc-tab-settings').onclick();const f=$('#mc-course-form');assert.equal(f.elements.instructor.value,'');
+      $('#mc-tab-settings').onclick();const f=$('#mc-course-form');assert.equal(f.elements.instructor.value,'');assert.equal(f.elements.instructor.required,false);assert.equal(f.querySelector('[name=coordinator_name]'),null);
       f.elements.venue.value='Estácio Turu — sala confirmada';await f.onsubmit({preventDefault(){},currentTarget:f});
       assert.equal(data.event.venue,'Estácio Turu — sala confirmada');assert.equal(data.event.instructor,'');assert.match(data.event.opens_at,/-03:00$/);assert.equal(data.event.payment_deadline,null);
-      await $('#mc-session-form').onsubmit({preventDefault(){},currentTarget:$('#mc-session-form')});assert.equal(data.sessions.length,3);assert.equal(data.sessions[2].capacity,60);assert.match(data.sessions[2].ends_at,/21:30:00-03:00/);
+      await $('#mc-session-form').onsubmit({preventDefault(){},currentTarget:$('#mc-session-form')});assert.equal(data.sessions.length,1);assert.equal(data.sessions[0].capacity,60);assert.match(data.sessions[0].ends_at,/12:00:00-03:00/);
     });
     await t.test('lote respeita seleção e atualiza somente o novo curso',async()=>{
       $('#mc-tab-regs').onclick();const cb=$('[data-mc-select="'+data.rows[1].id+'"]');cb.checked=true;cb.onchange();$('#mc-bulk-action').value='attended';$('#mc-bulk-action').onchange();

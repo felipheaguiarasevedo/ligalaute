@@ -1,6 +1,6 @@
-import {shell,icon,SITE_VERSION} from './site-shell.js?v=20261116-ps2';
-import {photos as suppliedPhotos} from './media-data.js?v=20261116-ps2';
-import {filterPhotos,nextPhotoIndex,safeGalleryURL} from './site-logic.js?v=20261116-ps2';
+import {shell,icon,SITE_VERSION} from './site-shell.js?v=20261210-cert1';
+import {photos as suppliedPhotos} from './media-data.js?v=20261210-cert1';
+import {filterPhotos,nextPhotoIndex,safeGalleryURL} from './site-logic.js?v=20261210-cert1';
 
 shell(document.body.dataset.page||'');
 document.querySelectorAll('[data-icon]').forEach(node=>{node.outerHTML=icon(node.dataset.icon);});
@@ -27,6 +27,10 @@ function initGallery() {
   const caption=document.querySelector('#s-lightbox-caption'),counter=document.querySelector('#s-lightbox-counter');
   let allPhotos=[...suppliedPhotos], category='all', visible=filterPhotos(allPhotos),currentId=null,returnFocus=null;
 
+  if(new URL(location.href).searchParams.get('curso')==='primeiros-socorros'){
+    category='primeiros-socorros';
+    for(const filter of filters)filter.setAttribute('aria-pressed',String(filter.dataset.photoFilter===category));
+  }
   function render() {
     visible=filterPhotos(allPhotos,category);
     grid.replaceChildren();
@@ -79,6 +83,10 @@ function initGallery() {
   image.addEventListener('touchend',e=>{if(!touchStart||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)movePhoto(dx<0?1:-1);touchStart=null;},{passive:true});
   for(const button of filters)button.addEventListener('click',()=>{
     if(dialog.open)dialog.close();category=button.dataset.photoFilter;
+    const url=new URL(location.href);
+    if(category==='primeiros-socorros')url.searchParams.set('curso',category);
+    else url.searchParams.delete('curso');
+    history.replaceState(null,'',url);
     for(const filter of filters)filter.setAttribute('aria-pressed',String(filter===button));render();
   });
   render();

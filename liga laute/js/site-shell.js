@@ -1,4 +1,4 @@
-export const SITE_VERSION = '20261116-ps2';
+export const SITE_VERSION = '20261210-cert1';
 export const instagram = 'https://www.instagram.com/liga.laute_/';
 export const support = 'https://wa.me/5598991100569?text=' + encodeURIComponent('Olá, Alice! Preciso de suporte com minha inscrição ou certificado da LAUTE.');
 const drawings = {

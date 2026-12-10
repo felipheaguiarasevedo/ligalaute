@@ -1,5 +1,5 @@
-import {$,rpc,busy,message,date,escapeHTML as esc} from './common.js?v=20261116-ps2';
-import {sessionChangeError} from './session-change.js?v=20261116-ps2';
+import {$,rpc,busy,message,date,escapeHTML as esc} from './common.js?v=20261210-cert1';
+import {sessionChangeError} from './session-change.js?v=20261210-cert1';
 
 export function renderAdminSessionChange({registration:r,sessions,hasCertificate,isDirty,onUpdated}){
   const node=$('#admin-session-change');

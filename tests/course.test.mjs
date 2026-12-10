@@ -12,7 +12,7 @@ test('novo curso usa os valores e o único turno matutino, sem ministrante não 
 test('abertura e encerramento respeitam a data de Brasília, inclusive no limite',()=>{
   const at=v=>coursePhase(FIRST_AID,new Date(v).getTime());
   assert.equal(at('2026-10-22T02:59:59Z'),'scheduled');assert.equal(at('2026-10-22T03:00:00Z'),'open');
-  assert.equal(at('2026-11-19T02:59:59Z'),'open');assert.equal(at('2026-11-19T03:00:00Z'),'closed');
+  assert.equal(at('2026-12-05T02:59:59Z'),'open');assert.equal(at('2026-12-05T03:00:00Z'),'closed');
   assert.equal(coursePhase({...FIRST_AID,registrations_enabled:false},new Date('2026-11-01').getTime()),'paused');
   assert.equal(coursePhase({...FIRST_AID,completed:true},new Date('2026-11-01').getTime()),'closed');
 });
@@ -26,8 +26,10 @@ test('CSV escapa aspas e neutraliza fórmulas de planilha',()=>{
 });
 test('página do curso é fail-closed e não solicita código nem dados acadêmicos',()=>{
   const html=readFileSync('primeiros-socorros.html','utf8'),js=readFileSync('js/first-aid.js','utf8');
-  assert.match(html,/id="ps-form-fields" disabled/);assert.doesNotMatch(html,/<input[^>]+name="(?:code|institution|semester|course)"/);
-  assert.match(html,/Não é obrigatório/);assert.match(html,/08h às 12h/);assert.doesNotMatch(html,/21h30/);assert.match(html,/id="ps-instructor" hidden/);
+  assert.doesNotMatch(html,/<form|first-aid\.js|me inscrever/);
+  assert.match(html,/Inscrições encerradas/);assert.match(html,/08h às 12h/);
+  assert.ok(html.includes('consultar.html?curso=primeiros-socorros-2026'));
+  assert.ok(html.includes('galeria.html?curso=primeiros-socorros'));
   assert.match(js,/laute_course_register/);assert.match(js,/crypto.randomUUID/);assert.doesNotMatch(js,/localStorage|Math.random/);
 });
 test('admin separa tabelas e mutações novas, preserva painel legado e inclui ativação',()=>{

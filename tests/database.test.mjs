@@ -22,12 +22,13 @@ test('migração e regras do novo curso em PostgreSQL local isolado', {skip:!mod
       insert into public.laute_registrations(event_id,full_name,email,code,phone,admin_note,status) values('sutura-2026','Maria da Silva','maria@example.com','CODIGO-ANTIGO','5598988888888','Segredo interno','confirmed');
       create function public.laute_lookup(p_code text,p_email text) returns jsonb language sql stable security definer set search_path='' as $$select to_jsonb(r) from public.laute_registrations r where r.code=p_code and r.email=p_email$$;`);
     await db.exec(migration);
-    await t.test('semente tem três turnos de 60 vagas e noite até 21h30, sem ministrante inventado',async()=>{
+    await db.exec(readFileSync('supabase/migrations/20261206121938_certificado_primeiros_socorros.sql','utf8'));
+    await t.test('semente tem apenas o turno matutino de 5 de dezembro, sem ministrante inventado',async()=>{
       const [c]=await q('select * from laute_courses');const s=await q('select * from laute_course_sessions order by starts_at');
       assert.equal(c.price,'25.00');assert.equal(c.hours,'6.00');assert.equal(c.instructor,null);
       assert.equal(c.payment_deadline,null);assert.equal(c.pix_key,'f73756ec-b123-4344-a440-eb6efadad827');assert.match(c.pix_copy_paste,/540525\.00/);assert.equal(c.pix_recipient,'VITORIA SANTOS DA COSTA');
-      assert.equal(c.support_whatsapp,'5598991100569');assert.deepEqual(s.map(x=>x.capacity),[60,60,60]);
-      assert.equal(new Date(s[2].ends_at).toISOString(),'2026-11-20T00:30:00.000Z');
+      assert.equal(c.support_whatsapp,'5598991100569');assert.deepEqual(s.map(x=>x.capacity),[60]);
+      assert.equal(new Date(s[0].ends_at).toISOString(),'2026-12-05T15:00:00.000Z');
       assert.equal(new Date(c.opens_at).toISOString(),'2026-10-22T03:00:00.000Z');
     });
     await t.test('público não recebe dados financeiros, listas nem funções auxiliares',async()=>{
@@ -42,7 +43,12 @@ test('migração e regras do novo curso em PostgreSQL local isolado', {skip:!mod
       assert.equal(r.source,'legacy');assert.equal(r.full_name,'Maria da Silva');assert.ok(!('phone'in r));assert.ok(!('admin_note'in r));
       await assert.rejects(call('laute_lookup_by_name',{p_course_id:'sutura-2026',p_full_name:'Outra Pessoa',p_email:'maria@example.com'}),/não localizada/);
     });
-    await owner();await db.exec("update laute_courses set opens_at=clock_timestamp()-interval '1 day',closes_at=clock_timestamp()+interval '1 hour';");
+    await owner();await db.exec("update laute_courses set opens_at=clock_timestamp()-interval '1 day',closes_at=clock_timestamp()+interval '1 hour',starts_at=clock_timestamp()+interval '2 days';");
+    // Turnos artificiais no banco isolado para exercitar troca e lotação sem depender da data do teste.
+    await db.exec(`update laute_course_sessions set starts_at=now()+interval '2 days',ends_at=now()+interval '2 days 4 hours';
+      insert into laute_course_sessions(id,course_id,label,starts_at,ends_at,capacity)
+      select 'ps-2026-'||label,'primeiros-socorros-2026',label,now()+interval '3 days',now()+interval '3 days 4 hours',60
+      from unnest(array['tarde','noite']) as label;`);
     const args={course_id:'primeiros-socorros-2026',session_id:'ps-2026-manha',request_id:crypto.randomUUID(),full_name:'Joana de Teste',email:'joana@example.com',phone:'98999998888',accept_terms:true,website:''};
     let registration;
     await t.test('cadastro exige termos, ignora valor do cliente e é idempotente sem códigos',async()=>{
@@ -81,9 +87,12 @@ test('migração e regras do novo curso em PostgreSQL local isolado', {skip:!mod
     await t.test('certificado não sai sem pagamento, presença e conclusão; depois preserva snapshot e permite revogação',async()=>{
       await role(true);await assert.rejects(call('laute_course_admin_issue_certificate',{p_id:registration.id}),/emissão exige/);
       await call('laute_course_admin_update',{p_id:registration.id,payload:{status:'confirmed',payment_status:'paid',attended:true}});
-      await call('laute_course_admin_save',{p_course_id:args.course_id,payload:{signer_name:'Responsável Confirmado',coordinator_name:'Coordenação Confirmada'}});
+      await call('laute_course_admin_save',{p_course_id:args.course_id,payload:{signer_name:'',coordinator_name:'',instructor:'   ',completed:true}});
       await owner();await db.exec("update laute_course_sessions set starts_at=clock_timestamp()-interval '4 hours',ends_at=clock_timestamp()-interval '1 minute',completed=true where id='ps-2026-tarde'");await role(true);
       const cert=await call('laute_course_admin_issue_certificate',{p_id:registration.id});assert.equal(cert.valid,true);assert.equal(cert.full_name,args.full_name);
+      assert.equal(cert.course_id,args.course_id);assert.equal(cert.instructor,null);
+      assert.equal(cert.signer_name,'Enfermeiro Mestre Ulysses Moura');assert.equal(cert.coordinator_name,null);
+      assert.equal(Number(cert.hours),6);
       assert.equal((await call('laute_course_admin_issue_certificate',{p_id:registration.id})).id,cert.id);
       await assert.rejects(call('laute_course_admin_update',{p_id:registration.id,payload:{full_name:'Outro Nome Completo'}}),/Revogue/);
       await role(false);assert.equal((await call('laute_verify_course_certificate',{p_id:cert.id})).valid,true);

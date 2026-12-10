@@ -1,4 +1,4 @@
-import { $, shell, db, escapeHTML as esc, message } from './common.js?v=20261116-ps2';
+import { $, shell, db, escapeHTML as esc, message } from './common.js?v=20261210-cert1';
 shell('gallery');
 const node=$('#public-gallery');
 try {

@@ -1,5 +1,5 @@
-import {db,rpc} from './common.js?v=20261116-ps2';
-import {FIRST_AID_ID} from './first-aid-data.js?v=20261116-ps2';
+import {db,rpc} from './common.js?v=20261210-cert1';
+import {FIRST_AID_ID} from './first-aid-data.js?v=20261210-cert1';
 export const activationFile='supabase/ATIVAR_MULTICURSOS_PRIMEIROS_SOCORROS.sql';
 export function migrationMissing(error){return /PGRST202|42883/.test(error?.code||'')||/could not find.*function|function .*does not exist|schema cache/i.test(error?.message||'');}
 export async function platformStatus(){

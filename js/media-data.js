@@ -1,4 +1,10 @@
+const ps={album:'primeiros-socorros',eventTitle:'Primeiros Socorros · 5 de dezembro de 2026',width:1200,height:1600};
 export const photos = [
+  {...ps,id:'ps-turma',src:'assets/photos/ps-turma.webp',width:1600,height:1200,category:'equipe',caption:'Turma de Primeiros Socorros na Estácio Turu.',alt:'Participantes e equipe da LAUTE reunidos ao final do curso de Primeiros Socorros.'},
+  {...ps,id:'ps-encontro',src:'assets/photos/ps-encontro.webp',category:'pratica',caption:'Apresentação dos simuladores de treinamento.',alt:'Dois instrutores conversam com a turma sentada ao redor de manequins de treinamento.'},
+  {...ps,id:'ps-pratica-rcp',src:'assets/photos/ps-pratica-rcp.webp',category:'pratica',caption:'Prática de reanimação em duplas.',alt:'Participantes ajoelhados junto aos simuladores de reanimação, com acompanhamento do instrutor.'},
+  {...ps,id:'ps-ovace',src:'assets/photos/ps-ovace.webp',category:'pratica',caption:'Simulação de atendimento a lactentes.',alt:'Instrutores sentados demonstram o atendimento com dois bonecos infantis.'},
+  {...ps,id:'ps-demonstracao',src:'assets/photos/ps-demonstracao.webp',category:'pratica',caption:'Demonstração de OVACE com simuladores infantis.',alt:'Instrutores com bonecos de simulação infantil diante da turma na Estácio Turu.'},
   {id:'turma',src:'assets/photos/turma-sutura.webp',width:1280,height:720,category:'equipe',caption:'Uma experiência construída em conjunto.',alt:'Participantes do Curso de Sutura reunidos no laboratório com o estandarte da LAUTE.'},
   {id:'orientacao',src:'assets/photos/orientacao-pratica.webp',width:1152,height:1536,category:'pratica',caption:'Aprendizado de perto, com orientação.',alt:'Participantes acompanham uma demonstração de sutura em placa de simulação.'},
   {id:'bancada',src:'assets/photos/aprendizado-bancada.webp',width:1152,height:1536,category:'pratica',caption:'Da teoria à bancada de simulação.',alt:'Acadêmicos praticam técnicas de sutura em placas de treinamento ao redor da bancada.'},

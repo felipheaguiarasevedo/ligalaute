@@ -5,14 +5,15 @@ import {filterPhotos,filterCourses,nextPhotoIndex,safeGalleryURL} from '../js/si
 import {header,footer,initNavigation} from '../js/site-shell.js';
 import {existsSync,readFileSync} from 'node:fs';
 
-test('todas as 10 fotografias enviadas estão no acervo, com textos alternativos e arquivos locais',()=>{
-  assert.equal(photos.length,10);assert.equal(new Set(photos.map(p=>p.id)).size,10);
+test('todas as 15 fotografias enviadas estão no acervo, com textos alternativos e arquivos locais',()=>{
+  assert.equal(photos.length,15);assert.equal(new Set(photos.map(p=>p.id)).size,15);
   for(const photo of photos){assert.ok(existsSync(photo.src),photo.src);assert.ok(photo.alt.length>20);assert.ok(photo.caption.length>10);}
 });
 test('filtros preservam todos os registros e as categorias corretas',()=>{
-  assert.equal(filterPhotos(photos).length,10);
-  assert.equal(filterPhotos(photos,'pratica').length,5);
-  assert.equal(filterPhotos(photos,'equipe').length,4);
+  assert.equal(filterPhotos(photos).length,15);
+  assert.equal(filterPhotos(photos,'primeiros-socorros').length,5);
+  assert.equal(filterPhotos(photos,'pratica').length,9);
+  assert.equal(filterPhotos(photos,'equipe').length,5);
   assert.equal(filterPhotos(photos,'bastidores').length,1);
   assert.equal(filterPhotos(photos,'acervo').length,0);
 });
